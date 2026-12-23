@@ -50,7 +50,7 @@ void EV_FireAUG(struct event_args_s *args)
 	{
 		//Third-person players (p_ models): Attachments are not defined by default, 
 		//so we pass index 0 (or -1) to force the engine to use the hardcoded mathematical offsets
-		EV_GetDefaultShellInfo(args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 20.0, -12.0, 4.0, 0);
+		EV_GetDefaultShellInfo(args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 20.0, -12.0, 4.0, 1);
 	}
 
 	//Construct a full 3D Vector for the shell's initial rotation.
