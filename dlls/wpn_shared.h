@@ -1,11 +1,34 @@
 #pragma once
 
+/*
+Shared Client-Side Weapon Constants & Animation Enums
+
+Usage:
+  - Directly included by client weapon events (cl_dll/events/event_*.cpp) for
+    viewmodel animation indices and shotgun spread cone vectors.
+  - Indirectly included via dlls/weapons.h by client-side weapon prediction
+    files (dlls/wpn_shared/wpn_*.cpp) for movement speeds and reload timings.
+
+Client/Server Synchronization (DefaultReload & m_flNextAttack):
+  - The server (mp.dll, regamedll/dlls/weapons.h) is always authoritative over
+    gameplay timings. When a reload begins, DefaultReload() sets the player's
+    attack lock timer (m_pPlayer->m_flNextAttack) and sends it to the client
+    via UpdateClientData().
+  - With client-side weapon prediction enabled (cl_lw 1), client.dll runs its
+    own local DefaultReload() immediately on input to bridge network latency
+    until the authoritative server state arrives.
+  - All *_RELOAD_TIME values defined here MUST match mp.dll (weapons.h) 1:1.
+    Any mismatch causes prediction rollbacks, cut-off reload animations, or
+    ghost shots/shells at the start or end of a reload.
+*/
+
 //AK47
 #define AK47_MAX_SPEED			221
-#define AK47_DAMAGE			36
+#define AK47_DAMAGE				36
 #define AK47_RANGE_MODIFER		0.98
-#define AK47_RELOAD_TIME		2.45
+#define AK47_RELOAD_TIME		2.46 //Reload time changed from 2.45 to 2.46 for AK47 from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for AK47
 enum ak47_e
 {
 	AK47_IDLE1,
@@ -16,14 +39,13 @@ enum ak47_e
 	AK47_SHOOT3
 };
 
-
-
 //AUG
 #define AUG_MAX_SPEED			240
-#define AUG_DAMAGE			32
+#define AUG_DAMAGE				32
 #define AUG_RANGE_MODIFER		0.96
-#define AUG_RELOAD_TIME			3.3
+#define AUG_RELOAD_TIME			3.33 //Reload time changed from 3.3 to 3.33 for AUG from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for AUG
 enum aug_e
 {
 	AUG_IDLE1,
@@ -34,15 +56,14 @@ enum aug_e
 	AUG_SHOOT3
 };
 
-
-
 //AWP
-#define AWP_MAX_SPEED		210
-#define AWP_MAX_SPEED_ZOOM	150
-#define AWP_DAMAGE		115
-#define AWP_RANGE_MODIFER	0.99
-#define AWP_RELOAD_TIME		2.5
+#define AWP_MAX_SPEED			210
+#define AWP_MAX_SPEED_ZOOM		150
+#define AWP_DAMAGE				115
+#define AWP_RANGE_MODIFER		0.99
+#define AWP_RELOAD_TIME			2.93 //Reload time changed from 2.5 to 2.93 for AWP from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for AWP
 enum awp_e
 {
 	AWP_IDLE,
@@ -53,13 +74,12 @@ enum awp_e
 	AWP_DRAW,
 };
 
-
-
 //C4
-#define C4_MAX_AMMO		1
-#define C4_MAX_SPEED		250.0
-#define C4_ARMING_ON_TIME	3.0
+#define C4_MAX_AMMO				1
+#define C4_MAX_SPEED			250.0
+#define C4_ARMING_ON_TIME		3.06 //Reload time changed from 3.0 to 3.06 for C4 based on CS 1.6 full animation
 
+//Enumeration list of animations for C4
 enum c4_e
 {
 	C4_IDLE1,
@@ -68,14 +88,13 @@ enum c4_e
 	C4_ARM
 };
 
-
-
-//Deagle
-#define DEAGLE_MAX_SPEED	250
-#define DEAGLE_DAMAGE		54
+//DEAGLE
+#define DEAGLE_MAX_SPEED		250
+#define DEAGLE_DAMAGE			54
 #define DEAGLE_RANGE_MODIFER	0.81
-#define DEAGLE_RELOAD_TIME	2.2
+#define DEAGLE_RELOAD_TIME		2.2
 
+//Enumeration list of animations for DEAGLE
 enum deagle_e
 {
 	DEAGLE_IDLE1,
@@ -86,14 +105,13 @@ enum deagle_e
 	DEAGLE_DRAW
 };
 
+//ELITES
+#define ELITE_MAX_SPEED			250
+#define ELITE_RELOAD_TIME		4.6 //Reload time changed from 4.5 to 4.6 for Beretta Elites based on CS 1.6 full animation
+#define ELITE_DAMAGE			36
+#define ELITE_RANGE_MODIFER		0.75
 
-
-//Elites
-#define ELITE_MAX_SPEED		250
-#define ELITE_RELOAD_TIME	4.5
-#define ELITE_DAMAGE		36
-#define ELITE_RANGE_MODIFER	0.75
-
+//Enumeration list of animations for ELITES (DUAL BERETTAS)
 enum elite_e
 {
 	ELITE_IDLE,
@@ -114,15 +132,14 @@ enum elite_e
 	ELITE_DRAW
 };
 
+//FAMAS
+#define FAMAS_MAX_SPEED			240
+#define FAMAS_RELOAD_TIME		3.03 //Reload time changed from 3.3 to 3.03 for FAMAS from the models of 1.6 and Condition Zero
+#define FAMAS_DAMAGE			30
+#define FAMAS_DAMAGE_BURST		34
+#define FAMAS_RANGE_MODIFER		0.96
 
-
-//Famas
-#define FAMAS_MAX_SPEED		240
-#define FAMAS_RELOAD_TIME	3.3
-#define FAMAS_DAMAGE		30
-#define FAMAS_DAMAGE_BURST	34
-#define FAMAS_RANGE_MODIFER	0.96
-
+//Enumeration list of animations for FAMAS
 enum famas_e
 {
 	FAMAS_IDLE1,
@@ -133,14 +150,13 @@ enum famas_e
 	FAMAS_SHOOT3
 };
 
-
-
-//Fiveseven
+//FIVESEVEN
 #define FIVESEVEN_MAX_SPEED		250
 #define FIVESEVEN_DAMAGE		20
-#define FIVESEVEN_RANGE_MODIFER		0.885
-#define FIVESEVEN_RELOAD_TIME		2.7
+#define FIVESEVEN_RANGE_MODIFER	0.885
+#define FIVESEVEN_RELOAD_TIME	3.23 //Reload time changed from 2.7 to 3.23 for FIVENSEVEN from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for FIVESEVEN
 enum fiveseven_e
 {
 	FIVESEVEN_IDLE,
@@ -151,12 +167,11 @@ enum fiveseven_e
 	FIVESEVEN_DRAW
 };
 
-
-
 //Flashbang
 #define FLASHBANG_MAX_SPEED		250
 #define FLASHBANG_MAX_SPEED_SHIELD	180
 
+//Enumeration list of animations for flashbang
 enum flashbang_e
 {
 	FLASHBANG_IDLE,
@@ -165,15 +180,14 @@ enum flashbang_e
 	FLASHBANG_DRAW
 };
 
-
-
-//g3sg1
-#define G3SG1_MAX_SPEED		210
+//G3SG1
+#define G3SG1_MAX_SPEED			210
 #define G3SG1_MAX_SPEED_ZOOM	150
-#define G3SG1_DAMAGE		80
-#define G3SG1_RANGE_MODIFER	0.98
-#define G3SG1_RELOAD_TIME	3.5
+#define G3SG1_DAMAGE			80
+#define G3SG1_RANGE_MODIFER		0.98
+#define G3SG1_RELOAD_TIME		3.62 //Reload time changed from 3.5 to 3.62 for based on Condition Zero
 
+//Enumeration list of animations for G3SG1
 enum g3sg1_e
 {
 	G3SG1_IDLE,
@@ -183,14 +197,13 @@ enum g3sg1_e
 	G3SG1_DRAW
 };
 
-
-
-//galil
+//GALIL
 #define GALIL_MAX_SPEED			240
 #define GALIL_DAMAGE			30
 #define GALIL_RANGE_MODIFER		0.98
-#define GALIL_RELOAD_TIME		2.45
+#define GALIL_RELOAD_TIME		2.6 //Reload time changed from 2.45 to 2.6 for GALIL based on CS 1.6 full animation
 
+//Enumeration list of animations for GALIL
 enum galil_e
 {
 	GALIL_IDLE1,
@@ -201,14 +214,13 @@ enum galil_e
 	GALIL_SHOOT3
 };
 
-
-
-//glock18
+//GLOCK18
 #define GLOCK18_MAX_SPEED		250
 #define GLOCK18_DAMAGE			25
-#define GLOCK18_RANGE_MODIFER		0.75
-#define GLOCK18_RELOAD_TIME		2.2
+#define GLOCK18_RANGE_MODIFER	0.75
+#define GLOCK18_RELOAD_TIME		2.17 //Reload time changed from 2.2 to 2.17 for GLOCK18 from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for GLOCK18
 enum glock18_e
 {
 	GLOCK18_IDLE1,
@@ -226,6 +238,7 @@ enum glock18_e
 	GLOCK18_RELOAD2
 };
 
+//Enumeration list of animations for GLOCK18 with shield
 enum glock18_shield_e
 {
 	GLOCK18_SHIELD_IDLE1,
@@ -239,12 +252,11 @@ enum glock18_shield_e
 	GLOCK18_SHIELD_DOWN
 };
 
-
-
 //hegrenade
 #define HEGRENADE_MAX_SPEED		250
 #define HEGRENADE_MAX_SPEED_SHIELD	180
 
+//Enumeration list of animations for hegrenade
 enum hegrenade_e
 {
 	HEGRENADE_IDLE,
@@ -253,14 +265,13 @@ enum hegrenade_e
 	HEGRENADE_DRAW
 };
 
-
-
 //knife
-#define KNIFE_BODYHIT_VOLUME		128
-#define KNIFE_WALLHIT_VOLUME		512
+#define KNIFE_BODYHIT_VOLUME	128
+#define KNIFE_WALLHIT_VOLUME	512
 #define KNIFE_MAX_SPEED			250
-#define KNIFE_MAX_SPEED_SHIELD		180
+#define KNIFE_MAX_SPEED_SHIELD	180
 
+//Enumeration list of animations for knife
 enum knife_e
 {
 	KNIFE_IDLE,
@@ -273,6 +284,7 @@ enum knife_e
 	KNIFE_MIDATTACK2HIT
 };
 
+//Enumeration list of animations for knife with shield
 enum knife_shield_e
 {
 	KNIFE_SHIELD_IDLE,
@@ -284,12 +296,11 @@ enum knife_shield_e
 	KNIFE_SHIELD_DOWN
 };
 
+//M3
+#define M3_MAX_SPEED			230
+#define M3_CONE_VECTOR			Vector(0.0675, 0.0675, 0.0)	// special shotgun spreads
 
-
-//m3
-#define M3_MAX_SPEED		230
-#define M3_CONE_VECTOR		Vector(0.0675, 0.0675, 0.0)	// special shotgun spreads
-
+//Enumeration list of animations for M3
 enum m3_e
 {
 	M3_IDLE,
@@ -302,16 +313,15 @@ enum m3_e
 	M3_HOLSTER
 };
 
-
-
-//m4a1
-#define M4A1_MAX_SPEED		230
-#define M4A1_DAMAGE		32
-#define M4A1_DAMAGE_SIL		33
+//M4A1
+#define M4A1_MAX_SPEED			230
+#define M4A1_DAMAGE				32
+#define M4A1_DAMAGE_SIL			33
 #define M4A1_RANGE_MODIFER      0.97
 #define M4A1_RANGE_MODIFER_SIL  0.95
-#define M4A1_RELOAD_TIME	3.05
+#define M4A1_RELOAD_TIME		3.08 //Reload time changed from 3.05 to 3.08 for M4A1 from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for M4A1
 enum m4a1_e
 {
 	M4A1_IDLE,
@@ -330,14 +340,13 @@ enum m4a1_e
 	M4A1_DETACH_SILENCER
 };
 
-
-
-//m249
+//M249
 #define M249_MAX_SPEED			220
-#define M249_DAMAGE			32
+#define M249_DAMAGE				32
 #define M249_RANGE_MODIFER		0.97
 #define M249_RELOAD_TIME		4.7
 
+//Enumeration list of animations for M249
 enum m249_e
 {
 	M249_IDLE1,
@@ -347,14 +356,13 @@ enum m249_e
 	M249_DRAW
 };
 
-
-
-//mac10
+//MAC10
 #define MAC10_MAX_SPEED			250
 #define MAC10_DAMAGE			29
 #define MAC10_RANGE_MODIFER		0.82
-#define MAC10_RELOAD_TIME		3.15
+#define MAC10_RELOAD_TIME		3.17 //Reload time changed from 3.15 to 3.17 for MAC10 based on CS 1.6 full animation
 
+//Enumeration list of animations for MAC10
 enum mac10_e
 {
 	MAC10_IDLE1,
@@ -365,14 +373,13 @@ enum mac10_e
 	MAC10_SHOOT3
 };
 
-
-
-//mp5navy
+//MP5 NAVY
 #define MP5N_MAX_SPEED			250
-#define MP5N_DAMAGE			26
+#define MP5N_DAMAGE				26
 #define MP5N_RANGE_MODIFER		0.84
-#define MP5N_RELOAD_TIME		2.63
+#define MP5N_RELOAD_TIME		2.66 //Reload time changed from 2.63 to 2.66 for MP5 from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for MP5 NAVY
 enum mp5n_e
 {
 	MP5N_IDLE1,
@@ -383,14 +390,13 @@ enum mp5n_e
 	MP5N_SHOOT3
 };
 
+//P90
+#define P90_MAX_SPEED			245
+#define P90_DAMAGE				21
+#define P90_RANGE_MODIFER		0.885
+#define P90_RELOAD_TIME			3.4
 
-
-//p90
-#define P90_MAX_SPEED		245
-#define P90_DAMAGE		21
-#define P90_RANGE_MODIFER	0.885
-#define P90_RELOAD_TIME		3.4
-
+//Enumeration list of animations for P90
 enum p90_e
 {
 	P90_IDLE1,
@@ -401,14 +407,13 @@ enum p90_e
 	P90_SHOOT3
 };
 
+//P228
+#define P228_MAX_SPEED			250
+#define P228_DAMAGE				32
+#define P228_RANGE_MODIFER		0.8
+#define P228_RELOAD_TIME		2.74 //Reload time changed from 2.7 to 2.74 for P228 based on CS 1.6 full animation
 
-
-//p228
-#define P228_MAX_SPEED		250
-#define P228_DAMAGE		32
-#define P228_RANGE_MODIFER	0.8
-#define P228_RELOAD_TIME	2.7
-
+//Enumeration list of animations for P228
 enum p228_e
 {
 	P228_IDLE,
@@ -420,6 +425,7 @@ enum p228_e
 	P228_DRAW
 };
 
+//Enumeration list of animations for P228 with shield
 enum p228_shield_e
 {
 	P228_SHIELD_IDLE,
@@ -433,15 +439,14 @@ enum p228_shield_e
 	P228_SHIELD_DOWN
 };
 
-
-
-//scout
+//SCOUT
 #define SCOUT_MAX_SPEED			260
-#define SCOUT_MAX_SPEED_ZOOM		220
+#define SCOUT_MAX_SPEED_ZOOM	220
 #define SCOUT_DAMAGE			75
 #define SCOUT_RANGE_MODIFER		0.98
-#define SCOUT_RELOAD_TIME		2
+#define SCOUT_RELOAD_TIME		2.03 //Reload time changed from 2 to 2.03 for SCOUT
 
+//Enumeration list of animations for SCOUT
 enum scout_e
 {
 	SCOUT_IDLE,
@@ -451,15 +456,14 @@ enum scout_e
 	SCOUT_DRAW
 };
 
-
-
-//sg550
+//SG550
 #define SG550_MAX_SPEED			210
-#define SG550_MAX_SPEED_ZOOM		150
+#define SG550_MAX_SPEED_ZOOM	150
 #define SG550_DAMAGE			70
 #define SG550_RANGE_MODIFER		0.98
-#define SG550_RELOAD_TIME		3.35
+#define SG550_RELOAD_TIME		3.82 //Reload time changed from 3.35 to 3.82 for SG550 based on CS 1.6 full animation
 
+//Enumeration list of animations for SG550
 enum sg550_e
 {
 	SG550_IDLE,
@@ -469,15 +473,14 @@ enum sg550_e
 	SG550_DRAW
 };
 
-
-
-//sg552
+//SG552
 #define SG552_MAX_SPEED			235
-#define SG552_MAX_SPEED_ZOOM		200
+#define SG552_MAX_SPEED_ZOOM	200
 #define SG552_DAMAGE			33
 #define SG552_RANGE_MODIFER		0.955
-#define SG552_RELOAD_TIME		3
+#define SG552_RELOAD_TIME		3.22 //Reload time changed from 3 to 3.22 for SG552 based on CS 1.6 full animation
 
+//Enumeration list of animations for SG552
 enum sg552_e
 {
 	SG552_IDLE1,
@@ -488,12 +491,11 @@ enum sg552_e
 	SG552_SHOOT3
 };
 
-
-
 //smokegrenade
 #define SMOKEGRENADE_MAX_SPEED		250
 #define SMOKEGRENADE_MAX_SPEED_SHIELD	180
 
+//Enumeration list of animations for smokegrenade
 enum smokegrenade_e
 {
 	SMOKEGRENADE_IDLE,
@@ -502,14 +504,13 @@ enum smokegrenade_e
 	SMOKEGRENADE_DRAW
 };
 
-
-
-//tmp
+//TMP
 #define TMP_MAX_SPEED			250
-#define TMP_DAMAGE			20
+#define TMP_DAMAGE				20
 #define TMP_RANGE_MODIFER		0.85
-#define TMP_RELOAD_TIME			2.12
+#define TMP_RELOAD_TIME			2.16 //Reload time changed from 2.12 to 2.16 for TMP from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for TMP
 enum tmp_e
 {
 	TMP_IDLE1,
@@ -520,14 +521,13 @@ enum tmp_e
 	TMP_SHOOT3
 };
 
-
-
-//ump45
+//UMP45
 #define UMP45_MAX_SPEED			250
 #define UMP45_DAMAGE			30
 #define UMP45_RANGE_MODIFER		0.82
-#define UMP45_RELOAD_TIME		3.5
+#define UMP45_RELOAD_TIME		3.52 //Reload time changed from 3.5 to 3.52 for UMP45 from the models of 1.6 and Condition Zero
 
+//Enumeration list of animations for UMP45
 enum ump45_e
 {
 	UMP45_IDLE1,
@@ -538,15 +538,14 @@ enum ump45_e
 	UMP45_SHOOT3
 };
 
+//USP
+#define USP_MAX_SPEED			250
+#define USP_DAMAGE				34
+#define USP_DAMAGE_SIL			30
+#define USP_RANGE_MODIFER		0.79
+#define USP_RELOAD_TIME			2.73 //Reload time changed from 2.7 to 2.73 for USP from the models of 1.6 and Condition Zero
 
-
-//tmp
-#define USP_MAX_SPEED		250
-#define USP_DAMAGE		34
-#define USP_DAMAGE_SIL		30
-#define USP_RANGE_MODIFER	0.79
-#define USP_RELOAD_TIME		2.7
-
+//Enumeration list of animations for USP
 enum usp_e
 {
 	USP_IDLE,
@@ -567,6 +566,7 @@ enum usp_e
 	USP_DETACH_SILENCER
 };
 
+//Enumeration list of animations for USP with shield
 enum usp_shield_e
 {
 	USP_SHIELD_IDLE,
@@ -580,12 +580,11 @@ enum usp_shield_e
 	USP_SHIELD_DOWN
 };
 
+//XM1014
+#define XM1014_MAX_SPEED			240
+#define XM1014_CONE_VECTOR			Vector(0.0725, 0.0725, 0.0)	// special shotgun spreads
 
-
-//xm1014
-#define XM1014_MAX_SPEED	240
-#define XM1014_CONE_VECTOR	Vector(0.0725, 0.0725, 0.0)	// special shotgun spreads
-
+//Enumeration list of animations for XM1014
 enum xm1014_e
 {
 	XM1014_IDLE,

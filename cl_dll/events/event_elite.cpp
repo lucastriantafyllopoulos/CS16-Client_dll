@@ -1,59 +1,33 @@
-/*
-*
-*    This program is free software; you can redistribute it and/or modify it
-*    under the terms of the GNU General Public License as published by the
-*    Free Software Foundation; either version 2 of the License, or (at
-*    your option) any later version.
-*
-*    This program is distributed in the hope that it will be useful, but
-*    WITHOUT ANY WARRANTY; without even the implied warranty of
-*    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*    General Public License for more details.
-*
-*    You should have received a copy of the GNU General Public License
-*    along with this program; if not, write to the Free Software Foundation,
-*    Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
-*
-*    In addition, as a special exception, the author gives permission to
-*    link the code of this program with the Half-Life Game Engine ("HL
-*    Engine") and Modified Game Libraries ("MODs") developed by Valve,
-*    L.L.C ("Valve").  You must obey the GNU General Public License in all
-*    respects for all of the code used other than the HL Engine and MODs
-*    from Valve.  If you modify this file, you may extend this exception
-*    to your version of the file, but you are not obligated to do so.  If
-*    you do not wish to do so, delete this exception statement from your
-*    version.
-*
-*/
 #include "events.h"
 #include "wpn_shared.h"
 
-
 static const char *SOUNDS_NAME = "weapons/elite_fire.wav";
 
-// false is left
-// true is right
-void EV_FireElite( event_args_s *args, bool isRight )
+//isRight: false = left pistol, true = right pistol
+void EV_FireElite(event_args_s *args, bool isRight)
 {
-	Vector ShellVelocity;
-	Vector ShellOrigin;
-	Vector vecSrc, vecAiming;
+	vec3_t ShellVelocity, ShellOrigin;
+	Vector vecSrc;
 
-	int    idx = args->entindex;
-	Vector origin( args->origin );
-	Vector angles( args->angles );
-	Vector velocity( args->velocity );
+	int idx = args->entindex;
+	Vector origin(args->origin);
+	Vector angles(args->angles);
+
+	Vector velocity(args->velocity);
 	Vector forward, right, up;
-	int		sequence;
+
+	int	sequence;
 	float flTimeDiff = args->fparam1;
 	int iBulletsLeft = args->iparam2;
-	AngleVectors( angles, forward, right, up );
 
-	if ( EV_IsLocal( idx ) )
+	AngleVectors(angles, forward, right, up);
+
+	if(EV_IsLocal(idx))
 	{
 		++g_iShotsFired;
 		EV_MuzzleFlash();
 
+		//Select the appropriate firing animation sequence based on remaining ammo and fire rate
 		if( !iBulletsLeft ) sequence = ELITE_SHOOTLEFTLAST;
 		else if( flTimeDiff >= 0.5 ) sequence = ELITE_SHOOTLEFT5;
 		else if( flTimeDiff >= 0.4 ) sequence = ELITE_SHOOTLEFT4;
@@ -61,35 +35,72 @@ void EV_FireElite( event_args_s *args, bool isRight )
 		else if( flTimeDiff >= 0.2 ) sequence = ELITE_SHOOTLEFT2;
 		else sequence = ELITE_SHOOTLEFT1;
 
-		if( isRight )
+		if(isRight)
 		{
 			sequence += (ELITE_SHOOTRIGHT1 - ELITE_SHOOTLEFT1);
 
-			EV_GetDefaultShellInfo( args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 35.0, -11.0, -16.0, 0);
+			if (!gHUD.cl_righthand->value)
+			{
+				//Local player (Left hand): Mirrored right pistol appears on the left -> eject left (16.0), attachment 3
+				EV_GetDefaultShellInfo( args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 35.0, -11.0, 16.0, 3);
+			}
+			else
+			{
+				//Local player (Right hand): Right pistol appears on the right -> eject right (-16.0), attachment 3
+				EV_GetDefaultShellInfo( args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 35.0, -11.0, -16.0, 3);
+			}
 		}
 		else
 		{
-			EV_GetDefaultShellInfo( args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 35.0, -11.0, 16.0, 0);
+			if (!gHUD.cl_righthand->value)
+			{
+				//Local player (Left hand): Mirrored left pistol appears on the right -> eject right (-16.0), attachment 2
+				EV_GetDefaultShellInfo( args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 35.0, -11.0, -16.0, 2);
+			}
+			else
+			{
+				//Local player (Right hand): Left pistol appears on the left -> eject left (16.0), attachment 2
+				EV_GetDefaultShellInfo( args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 35.0, -11.0, 16.0, 2);
+			}
 		}
 
 		gEngfuncs.pEventAPI->EV_WeaponAnimation(sequence, 2);
 	}
 	else
 	{
+		//Third-person players (p_ models): Attachments are not defined by default,
+		//so we pass index 0 to force the engine to use the hardcoded mathematical offsets.
 		EV_GetDefaultShellInfo( args, origin, velocity, ShellVelocity, ShellOrigin, forward, right, up, 20.0, -12.0, 4.0, 0);
 	}
-	EV_EjectBrass(ShellOrigin, ShellVelocity, angles[ YAW ], g_iPShell, TE_BOUNCE_SHELL);
 
-	PLAY_EVENT_SOUND( SOUNDS_NAME );
+	//Construct a full 3D Vector for the shell's initial rotation.
+	//This ensures the shell aligns with the weapon's barrel direction across all axes, 
+	//while introducing a controlled random variance to simulate natural ejection physics.
+	Vector shellAngles;
 
-	EV_GetGunPosition( args, vecSrc, origin );
-	VectorCopy( forward, vecAiming );
-	Vector vSpread;
+	//PITCH (Up/Down): Invert the player's pitch to match the shell model's origin orientation, 
+	//and add a random variance for visual realism.
+	shellAngles[0] = -angles[0] + gEngfuncs.pfnRandomFloat(-60.0f, 60.0f); 
+
+	//YAW (Left/Right): Inherit the player's facing direction with minor random variance
+	shellAngles[1] = angles[1] + gEngfuncs.pfnRandomFloat(-30.0f, 30.0f); 
+
+	//ROLL (Tilt): Inherit the player's roll with variance to simulate tumbling
+	shellAngles[2] = angles[2]  + gEngfuncs.pfnRandomFloat(-60.0f, 60.0f); 
 	
+	//Pass the complete Vector to the overloaded EV_EjectBrass function
+	EV_EjectBrass(ShellOrigin, ShellVelocity, shellAngles, g_iPShell, TE_BOUNCE_SHELL);
+
+	PLAY_EVENT_SOUND(SOUNDS_NAME);
+
+	EV_GetGunPosition(args, vecSrc, origin);
+	
+	Vector vSpread;
 	vSpread.x = args->fparam2;
 	vSpread.y = args->iparam1 / 100.0f;
 
-	if( isRight )
+	//Offset the bullet trace origin slightly to the right or left depending on which pistol fired
+	if(isRight)
 	{
 		vecSrc = vecSrc + right * 5;
 	}
@@ -98,19 +109,15 @@ void EV_FireElite( event_args_s *args, bool isRight )
 		vecSrc = vecSrc - right * 5;
 	}
 
-	EV_HLDM_FireBullets( idx,
-		forward, right,	up,
-		1, vecSrc, vecAiming,
-		vSpread, 8192.0, BULLET_PLAYER_9MM,
-		2 );
+	EV_HLDM_FireBullets(idx, forward, right, up, 1, vecSrc, forward, vSpread, 8192.0, BULLET_PLAYER_9MM, 2);
 }
 
 void EV_FireEliteLeft(event_args_s *args)
 {
-	EV_FireElite( args, false );
+	EV_FireElite(args, false);
 }
 
-void EV_FireEliteRight( event_args_s *args )
+void EV_FireEliteRight(event_args_s *args)
 {
-	EV_FireElite( args, true );
+	EV_FireElite(args, true);
 }

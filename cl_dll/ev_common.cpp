@@ -1,18 +1,3 @@
-/***
-*
-*	Copyright (c) 1996-2002, Valve LLC. All rights reserved.
-*
-*	This product contains software technology licensed from Id
-*	Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc.
-*	All Rights Reserved.
-*
-*   Use, distribution, and modification of this source code and/or resulting
-*   object code is restricted to non-commercial enhancements to products from
-*   Valve LLC.  All other use, distribution, or modification is prohibited
-*   without written permission from Valve LLC.
-*
-****/
-// shared event functions
 #include "hud.h"
 #include "cl_util.h"
 #include "const.h"
@@ -26,7 +11,8 @@
 #include "pm_shared.h"
 #include "events.h"
 
-int g_iRShell, g_iPShell, g_iShotgunShell;
+//Added variable g_iSniperShell to set a shell model for AWP and Steyr Scout
+int g_iRShell, g_iPShell, g_iShotgunShell, g_iSniperShell;
 
 /*
 ======================
@@ -129,73 +115,76 @@ void EV_GetGunPosition(event_args_t* args, Vector& pos, const Vector& origin)
 	pos = origin + view_ofs;
 }
 
-/*
-=================
-EV_GetDefaultShellInfo
-
-Determine where to eject shells from
-=================
-*/
+//Determine where to eject shells from
 void EV_GetDefaultShellInfo(event_args_t* args, float* origin, float* velocity, float* ShellVelocity, float* ShellOrigin, float* forward, float* right, float* up, float forwardScale, float upScale, float rightScale, int attachmentIndex)
 {
 	int idx = args->entindex;
 
-	// Κρατάμε τη λογική της ταχύτητας του κάλυκα (προς τα πού θα πεταχτεί)
-	//float fR = gEngfuncs.pfnRandomFloat(50, 70);
-	//float fU = gEngfuncs.pfnRandomFloat(75, 175);
-	//float fF = gEngfuncs.pfnRandomFloat(25, 250);
-
+	//Changes
+	//Adjusted random ejection speed ranges from the original SDK values
+	//Experimental values
 	float fR = gEngfuncs.pfnRandomFloat(20, 100);
-	float fU = gEngfuncs.pfnRandomFloat(50, 110); // Μειώσαμε το μέγιστο ύψος
-	float fF = gEngfuncs.pfnRandomFloat(50, 70);  // Μειώσαμε την μπροστινή ώθηση
+	float fU = gEngfuncs.pfnRandomFloat(50, 110); //Lowered max upward arc
+	float fF = gEngfuncs.pfnRandomFloat(50, 70);  //Reduced forward push
 	float fDirection = rightScale > 0.0f ? -1.0f : 1.0f;
 
-	for (int i = 0; i < 3; i++)
+	//Original condition "if (bReverseDirection)" branch is no longer needed and was removed.
+	//"fDirection" already flips lateral velocity based on "rightScale".
+	for(int i = 0; i < 3; i++)
 	{
 		ShellVelocity[i] = velocity[i] * 0.5f + right[i] * fR * fDirection + up[i] * fU + forward[i] * fF;
 	}
 
-	// Βρίσκουμε ποιο entity πρέπει να κοιτάξουμε για το attachment
+	//New Additions
+	//New variable added to resolve which entity holds the model whose $attachment point we want to read.
 	cl_entity_t *pEnt = NULL;
 
-	if (EV_IsPlayer(idx))
+	if(EV_IsPlayer(idx))
 	{
-		if (EV_IsLocal(idx) && !IS_FIRSTPERSON_SPEC)
+		if(EV_IsLocal(idx) && !IS_FIRSTPERSON_SPEC)
 		{
-			// Αν είμαστε εμείς (First Person), παίρνουμε το View Model (το όπλο στην οθόνη μας)
+			//If its local player in first-person, then use the active viewmodel entity (v_*.mdl).
 			pEnt = gEngfuncs.GetViewModel();
 		}
 		else
 		{
-			// Αν είναι άλλος παίκτης (Third Person), παίρνουμε το μοντέλο του παίκτη
+			//If its remote player or spectator target, then use the third-person player entity.
 			pEnt = gEngfuncs.GetEntityByIndex(idx);
 		}
 	}
 
-	// Αν βρέθηκε το entity και το attachmentIndex είναι έγκυρο (συνήθως 0-3 στη GoldSrc)
+	//Read the world-space coordinates of the model's $attachment point directly.
+	//The engine's StudioModelRenderer updates "pEnt->attachment[0..3]" every frame
+	//typically index 0 is muzzleflash and index 1 is shell ejection port
 	if (pEnt && attachmentIndex >= 0 && attachmentIndex < 4)
 	{
-		// Διαβάζουμε τις ακριβείς συντεταγμένες x,y,z του attachment από το .mdl!
+		//Reading the coordinates of the model's $attachment
 		ShellOrigin[0] = pEnt->attachment[attachmentIndex][0];
 		ShellOrigin[1] = pEnt->attachment[attachmentIndex][1];
 		ShellOrigin[2] = pEnt->attachment[attachmentIndex][2];
 	}
 	else
 	{
-		// Fallback (Σε περίπτωση σφάλματος, επιστρέφει στον παλιό hardcoded τρόπο)
-		vec3_t view_ofs = { 0, 0, DEFAULT_VIEWHEIGHT };
-		if (EV_IsPlayer(idx))
+		//Fallback (moved from the top of the original SDK function):
+		//If no valid entity or attachment index (0..3) is available, compute the
+		//shell origin using the legacy eye-height + hardcoded offset formula.
+		vec3_t view_ofs = {0, 0, DEFAULT_VIEWHEIGHT};
+
+		if(EV_IsPlayer(idx))
 		{
 			if (EV_IsLocal(idx))
+			{
 				gEngfuncs.pEventAPI->EV_LocalPlayerViewheight(view_ofs);
-			else if (args->ducking == 1)
+			}
+			else if(args->ducking == 1)
+			{
 				view_ofs[2] = VEC_DUCK_VIEW;
+			}
 		}
 
-		for (int i = 0; i < 3; i++)
+		for(int i = 0; i < 3; i++)
 		{
-			ShellOrigin[i] = velocity[i] * 0.1f + origin[i] + view_ofs[i] +
-				upScale * up[i] + forwardScale * forward[i] + rightScale * right[i];
+			ShellOrigin[i] = velocity[i] * 0.1f + origin[i] + view_ofs[i] + upScale * up[i] + forwardScale * forward[i] + rightScale * right[i];
 		}
 	}
 }
