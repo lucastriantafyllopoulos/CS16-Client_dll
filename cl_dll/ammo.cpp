@@ -747,7 +747,10 @@ int CHudAmmo::MsgFunc_Brass(const char* pszName, int iSize, void* pbuf)
 
 	origin.x += x;
 	origin.y += y;
-	EV_EjectBrass(origin, velocity, Rotation, ModelIndex, BounceSoundType, Life);
+	
+	//Wrap legacy single-axis rotation into a 3D Vector (Yaw) for the updated EV_EjectBrass signature
+	Vector shellAngles(0.0f, Rotation, 0.0f);
+	EV_EjectBrass(origin, velocity, shellAngles, ModelIndex, BounceSoundType, Life);
 	return 1;
 }
 
